@@ -60,7 +60,7 @@ function createAlerts(options) {
     };
     var url = function (path) { return new URL(path, location.href).href; };
     var d = options.data;
-    worker.postMessage({ files: { bundle: url(d.bundle), loader: url(d.loader), wasm: url(d.wasm), model: url(d.model), modelGpu: url(d.modelGpu) } });
+    worker.postMessage({ files: { bundle: url(d.bundle), loader: url(d.loader), wasm: url(d.wasm), model: url(d.model) } });
   }
 
   function beep(frequency, seconds, volume) {

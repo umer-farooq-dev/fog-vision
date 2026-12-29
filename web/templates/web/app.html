@@ -19,8 +19,7 @@
 <body data-i18n="{% static 'i18n.json' %}"
   data-worker="{% static 'js/detect-worker.js' %}" data-bundle="{% static 'vendor/mediapipe/vision_bundle.mjs' %}"
   data-loader="{% static 'vendor/mediapipe/vision_wasm_module_internal.js' %}" data-wasm="{% static 'vendor/mediapipe/vision_wasm_module_internal.wasm' %}"
-  data-model="{% static 'models/efficientdet_lite0.tflite' %}"
-  data-model-gpu="{% static 'models/efficientdet_lite0_fp16.tflite' %}" data-offline="{{ offline|yesno:'1,0' }}" data-tab="home">
+  data-model="{% static 'models/efficientdet_lite0_fp16.tflite' %}" data-offline="{{ offline|yesno:'1,0' }}" data-tab="home">
 
 <header class="top">
   <img src="{% static 'icons/icon.svg' %}" alt="" width="28" height="28">
