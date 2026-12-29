@@ -1,0 +1,101 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<meta name="description" content="See a foggy or dark road more clearly, live on your phone.">
+<title>FogVision</title>
+<link rel="manifest" href="{% url 'manifest' %}">
+<link rel="icon" href="{% static 'icons/icon.svg' %}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{% static 'icons/icon-192.png' %}">
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+<script src="{% static 'js/shaders.js' %}" defer></script>
+<script src="{% static 'js/pipeline.js' %}" defer></script>
+<script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body data-i18n="{% static 'i18n.json' %}" data-offline="{{ offline|yesno:'1,0' }}" data-tab="home">
+
+<header class="top">
+  <img src="{% static 'icons/icon.svg' %}" alt="" width="28" height="28">
+  <strong>FogVision</strong>
+  <span id="fps" class="fps" aria-hidden="true"></span>
+</header>
+
+<main>
+  <section id="tab-home" class="tab">
+    <div class="hero">
+      <h1 data-t="home_title">See the foggy road better</h1>
+      <p data-t="home_text">Your back camera, cleaned up live. Everything happens on your phone.</p>
+      <button type="button" class="primary" id="home-start" data-t="start_camera">Start camera</button>
+    </div>
+    <p class="warning" data-t="safety">This is only a helper. It cannot show what the camera cannot see. Drive slowly and keep your eyes on the road. The driver should not hold or watch the phone.</p>
+    <ul class="points">
+      <li data-t="point_private">Your camera picture never leaves your phone.</li>
+      <li data-t="point_offline">Works without internet after the first visit.</li>
+      <li data-t="point_free">No sign-up.</li>
+    </ul>
+  </section>
+
+  <section id="tab-camera" class="tab" hidden>
+    <div class="stage">
+      <canvas id="view"></canvas>
+      <video id="video" playsinline muted></video>
+      <div class="chips" role="group">
+        <button type="button" class="chip" data-preset="light" data-t="preset_light">Light fog</button>
+        <button type="button" class="chip" data-preset="dense" data-t="preset_dense">Dense fog</button>
+        <button type="button" class="chip" data-preset="lane" data-t="preset_lane">Lane lines</button>
+        <button type="button" class="chip" data-preset="night" data-t="preset_night">Night</button>
+        <button type="button" class="chip" data-preset="toon" data-t="preset_toon">Cartoon</button>
+        <button type="button" class="chip" data-preset="off" data-t="preset_off">Off</button>
+      </div>
+      <div class="tools">
+        <button type="button" class="chip" id="stop" data-t="stop">Stop</button>
+        <button type="button" class="chip" id="compare" aria-pressed="false" data-t="compare">Compare</button>
+        <button type="button" class="chip" id="fullscreen" data-t="fullscreen">Full screen</button>
+      </div>
+      <div class="idle" id="idle">
+        <button type="button" class="primary" id="camera-start" data-t="start_camera">Start camera</button>
+        <button type="button" class="link" id="photo-button" data-t="try_photo">Try with a photo</button>
+        <input type="file" id="photo" accept="image/*" hidden>
+        <p id="camera-error" class="error" role="alert"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-alerts" class="tab" hidden>
+    <div class="card">
+      <h2 data-t="alerts_title">Voice alerts</h2>
+      <p data-t="alerts_soon">Vehicle detection and voice warnings are not built yet. They are the next step.</p>
+      <p data-t="alerts_note">The app will only warn about what it sees. It will never say that the road is clear.</p>
+    </div>
+  </section>
+
+  <section id="tab-settings" class="tab" hidden>
+    <div class="card">
+      <h2 data-t="language">Language</h2>
+      <div class="row">
+        <button type="button" class="chip" data-lang="en" lang="en">English</button>
+        <button type="button" class="chip" data-lang="ur" lang="ur" dir="rtl">اردو</button>
+        <button type="button" class="chip" data-lang="hi" lang="hi">हिन्दी</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2 data-t="about">About</h2>
+      <p data-t="privacy">No account, no tracking, no upload. Your choices are saved only on this phone.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="bar">
+  <button type="button" data-go="home" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg><span data-t="nav_home">Home</span></button>
+  <button type="button" data-go="camera">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-t="nav_camera">Camera</span></button>
+  <button type="button" data-go="alerts">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6M4 17h16M10 20h4"/></svg><span data-t="nav_alerts">Alerts</span></button>
+  <button type="button" data-go="settings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span data-t="nav_settings">Settings</span></button>
+</nav>
+</body>
+</html>
