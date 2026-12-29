@@ -4,19 +4,31 @@
 'use strict';
 
 var GROUP = { person: 'person', bicycle: 'bike', motorcycle: 'bike', car: 'vehicle', bus: 'vehicle', truck: 'vehicle',
-  dog: 'animal', cow: 'animal', horse: 'animal', sheep: 'animal' };
-var PRIORITY = ['person', 'animal', 'bike', 'vehicle'];
+  dog: 'animal', cow: 'animal', horse: 'animal', sheep: 'animal', lights: 'lights' };
+var PRIORITY = ['person', 'animal', 'bike', 'vehicle', 'lights'];
 var SPEECH_LANG = { en: 'en-US', ur: 'ur-PK', hi: 'hi-IN' };
-var EVERY_MS = 200, REPEAT_MS = 6000, GAP_MS = 2500, TICK_MS = 15000;
+var EVERY_MS = 200, REPEAT_MS = 6000, LIGHTS_REPEAT_MS = 10000, LIGHTS_WIDTH = 200, GAP_MS = 2500, TICK_MS = 15000;
 
 /* In front of us (middle of the picture, not only sky), and close if it looks large. */
 function inPath(b) { var cx = b.x + b.w / 2; return cx > 0.2 && cx < 0.8 && b.y + b.h > 0.35; }
-function isClose(b) { return b.h > 0.3 || b.w > 0.45; }
+function isClose(b) { return b.label !== 'lights' && (b.h > 0.3 || b.w > 0.45); }
 
 function createAlerts(options) {
   var worker = null, ready = false, failed = false, busy = false, sentAt = 0, live = false;
   var history = [], said = {}, spokeAt = 0, lastResult = 0, frameId = 0, wanted = 0, audio = null;
   var overlay = options.overlay, ctx = overlay.getContext('2d');
+  var small = document.createElement('canvas'), smallCtx = small.getContext('2d', { willReadFrequently: true });
+  var lights = [];
+
+  /* Headlights are looked for in the camera's own picture: the fog filter changes how bright things are. */
+  function lookForLights(picture, width, height) {
+    var w = LIGHTS_WIDTH, h = Math.round(w * height / width);
+    if (small.width !== w || small.height !== h) { small.width = w; small.height = h; }
+    smallCtx.drawImage(picture, 0, 0, w, h);
+    var rgba = smallCtx.getImageData(0, 0, w, h).data, gray = new Uint8Array(w * h);
+    for (var i = 0; i < w * h; i++) gray[i] = (rgba[i * 4] * 77 + rgba[i * 4 + 1] * 150 + rgba[i * 4 + 2] * 29) >> 8;
+    return window.FV.findLights(gray, w, h);
+  }
 
   function status(key) { options.status.dataset.key = key; options.status.textContent = key ? options.text(key) : ''; }
 
@@ -36,11 +48,19 @@ function createAlerts(options) {
       if (e.data.failed) { fail(e.data.failed); return; }
       if (e.data.ready) { ready = true; status(''); return; }
       busy = false; lastResult = Date.now();
-      if (e.data.id === wanted) show(e.data.boxes);
+      if (e.data.id !== wanted) return;
+      // Lights only count where the detector has not already named something.
+      var alone = lights.filter(function (l) {
+        return !e.data.boxes.some(function (b) {
+          var cx = l.x + l.w / 2, cy = l.y + l.h / 2;
+          return cx > b.x && cx < b.x + b.w && cy > b.y && cy < b.y + b.h;
+        });
+      });
+      show(e.data.boxes.concat(alone));
     };
     var url = function (path) { return new URL(path, location.href).href; };
     var d = options.data;
-    worker.postMessage({ files: { bundle: url(d.bundle), loader: url(d.loader), wasm: url(d.wasm), model: url(d.model) } });
+    worker.postMessage({ files: { bundle: url(d.bundle), loader: url(d.loader), wasm: url(d.wasm), model: url(d.model), modelGpu: url(d.modelGpu) } });
   }
 
   function beep(frequency, seconds, volume) {
@@ -84,7 +104,7 @@ function createAlerts(options) {
     for (var i = 0; i < candidates.length; i++) {
       var group = candidates[i], close = found[group], last = said[group];
       var nearer = last && close && !last.close;
-      if (last && !nearer && now - last.at < REPEAT_MS) continue;
+      if (last && !nearer && now - last.at < (group === 'lights' ? LIGHTS_REPEAT_MS : REPEAT_MS)) continue;
       if (!nearer && now - spokeAt < GAP_MS) continue;
       said[group] = { at: now, close: close }; spokeAt = now;
       var key = 'say_' + group + (close ? '_close' : '');
@@ -116,20 +136,22 @@ function createAlerts(options) {
 
   return {
     /* Called for every picture shown; looks at a few of them each second. */
-    frame: function (source, isLive) {
+    frame: function (source, isLive, raw) {
+      raw = raw || source;
       live = isLive;
       if (!options.enabled()) { if (options.status.dataset.key !== 'detect_off') { status('detect_off'); ctx.clearRect(0, 0, overlay.width, overlay.height); } return; }
       if (options.status.dataset.key === 'detect_off') status('');
       load();
       var now = Date.now();
       if (!ready || busy || (live && now - sentAt < EVERY_MS)) {
-        if (!live && !failed) setTimeout(this.frame.bind(this, source, false), 300);
+        if (!live && !failed) setTimeout(this.frame.bind(this, source, false, raw), 300);
         return;
       }
       var width = source.videoWidth || source.naturalWidth || source.width, height = source.videoHeight || source.naturalHeight || source.height;
       if (!width) return;
       var scale = Math.min(1, 640 / Math.max(width, height));
       busy = true; sentAt = now;
+      lights = lookForLights(raw, raw.videoWidth || raw.naturalWidth || raw.width, raw.videoHeight || raw.naturalHeight || raw.height);
       var id = wanted = ++frameId;
       createImageBitmap(source, { resizeWidth: Math.round(width * scale), resizeHeight: Math.round(height * scale) })
         .then(function (bitmap) {
