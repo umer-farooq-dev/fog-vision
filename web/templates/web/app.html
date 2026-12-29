@@ -12,9 +12,13 @@
 <link rel="stylesheet" href="{% static 'css/app.css' %}">
 <script src="{% static 'js/shaders.js' %}" defer></script>
 <script src="{% static 'js/pipeline.js' %}" defer></script>
+<script src="{% static 'js/alerts.js' %}" defer></script>
 <script src="{% static 'js/app.js' %}" defer></script>
 </head>
-<body data-i18n="{% static 'i18n.json' %}" data-offline="{{ offline|yesno:'1,0' }}" data-tab="home">
+<body data-i18n="{% static 'i18n.json' %}"
+  data-worker="{% static 'js/detect-worker.js' %}" data-bundle="{% static 'vendor/mediapipe/vision_bundle.mjs' %}"
+  data-loader="{% static 'vendor/mediapipe/vision_wasm_module_internal.js' %}" data-wasm="{% static 'vendor/mediapipe/vision_wasm_module_internal.wasm' %}"
+  data-model="{% static 'models/efficientdet_lite0.tflite' %}" data-offline="{{ offline|yesno:'1,0' }}" data-tab="home">
 
 <header class="top">
   <img src="{% static 'icons/icon.svg' %}" alt="" width="28" height="28">
@@ -40,7 +44,9 @@
   <section id="tab-camera" class="tab" hidden>
     <div class="stage">
       <canvas id="view"></canvas>
+      <canvas id="boxes"></canvas>
       <video id="video" playsinline muted></video>
+      <p class="status" id="detect-status" role="status"></p>
       <div class="chips" role="group">
         <button type="button" class="chip" data-preset="light" data-t="preset_light">Light fog</button>
         <button type="button" class="chip" data-preset="dense" data-t="preset_dense">Dense fog</button>
@@ -66,8 +72,17 @@
   <section id="tab-alerts" class="tab" hidden>
     <div class="card">
       <h2 data-t="alerts_title">Voice alerts</h2>
-      <p data-t="alerts_soon">Vehicle detection and voice warnings are not built yet. They are the next step.</p>
-      <p data-t="alerts_note">The app will only warn about what it sees. It will never say that the road is clear.</p>
+      <div class="row">
+        <button type="button" class="chip" id="alerts-toggle" aria-pressed="true" data-t="alerts_toggle">Voice warnings</button>
+        <button type="button" class="chip" id="alerts-test" data-t="alerts_test">Test voice</button>
+      </div>
+      <p data-t="alerts_note">The app only warns about what it sees. It can miss things, and it never says that the road is clear.</p>
+      <p class="warning" data-t="alerts_limit">Important: in thick fog or at night it often misses vehicles that show only as lights. Do not rely on it.</p>
+      <p data-t="alerts_beep">A soft tick every 15 seconds means the warnings are running. No tick means they are not.</p>
+    </div>
+    <div class="card">
+      <h2 data-t="alerts_recent">Recent warnings</h2>
+      <ul id="alert-log" class="points"></ul>
     </div>
   </section>
 

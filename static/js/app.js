@@ -8,15 +8,19 @@ var body = document.body;
 var video = $('video'), canvas = $('view'), idle = $('idle'), errorEl = $('camera-error'), fpsEl = $('fps');
 
 var STORE = 'fogvision.settings.v1';
-var settings = { lang: 'en', preset: 'dense' };
+var settings = { lang: 'en', preset: 'dense', alerts: true };
 try {
   var saved = JSON.parse(localStorage.getItem(STORE) || '{}');
   if (['en', 'ur', 'hi'].indexOf(saved.lang) >= 0) settings.lang = saved.lang;
   if (window.FV.presets.indexOf(saved.preset) >= 0) settings.preset = saved.preset;
+  if (typeof saved.alerts === 'boolean') settings.alerts = saved.alerts;
 } catch (e) { /* private mode or damaged value: use defaults */ }
 function save() {
   try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch (e) { /* not essential */ }
 }
+
+/* ---------- Warnings ---------- */
+var alerts = null;
 
 /* ---------- Languages ---------- */
 var strings = null, errorKey = '';
@@ -28,6 +32,7 @@ function applyLanguage() {
   if (!strings) return;
   all('[data-t]').forEach(function (el) { el.textContent = t(el.dataset.t); });
   errorEl.textContent = errorKey ? t(errorKey) : '';
+  if (alerts) alerts.relabel();
 }
 function showError(key) { errorKey = key; errorEl.textContent = key ? t(key) : ''; }
 all('[data-lang]').forEach(function (b) {
@@ -45,6 +50,18 @@ var source = null, stream = null, session = 0, loopId = 0, wakeLock = null;
 var view = { preset: settings.preset, compare: false, split: 0.5 };
 var frames = 0, fpsSince = 0;
 
+alerts = window.FV.createAlerts({
+  data: body.dataset, text: function (key) { return t(key); }, lang: function () { return settings.lang; },
+  enabled: function () { return settings.alerts; }, overlay: $('boxes'), status: $('detect-status'), log: $('alert-log')
+});
+$('alerts-toggle').setAttribute('aria-pressed', String(settings.alerts));
+$('alerts-toggle').addEventListener('click', function () {
+  settings.alerts = !settings.alerts; save();
+  this.setAttribute('aria-pressed', String(settings.alerts));
+  if (settings.alerts) alerts.unlock(); else alerts.clear();
+});
+$('alerts-test').addEventListener('click', function () { alerts.unlock(); alerts.test(); });
+
 function ensurePipeline() {
   if (!pipeline && !pipelineFailed) {
     try { pipeline = window.FV.createPipeline(canvas); } catch (e) { console.error(e); }
@@ -58,10 +75,16 @@ function draw() {
   if (source) pipeline.render(source, view);
 }
 
+/* Look for vehicles in the cleaned picture where that helps; the other modes redraw shapes, so use the camera's own. */
+function lookAt(raw) {
+  return !view.compare && ['light', 'dense', 'night'].indexOf(view.preset) >= 0 ? canvas : raw;
+}
+
 /* One render for each new camera frame, so a 30 fps camera is not processed 60 times a second. */
 function runLoop(id) {
   if (id !== loopId || source !== video) return;
   draw();
+  alerts.frame(lookAt(video), true);  // right after draw(), while the picture is still readable
   frames++;
   var now = performance.now();
   if (now - fpsSince >= 1000) {
@@ -86,6 +109,7 @@ function stopCamera() {
   stream = null; video.srcObject = null; source = null;
   if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; }
   fpsEl.textContent = '';
+  alerts.clear();
   idle.hidden = false;
 }
 
@@ -94,6 +118,7 @@ var CAMERA_ERRORS = { NotAllowedError: 'error_denied', SecurityError: 'error_den
 
 function startCamera() {
   showTab('camera');
+  alerts.unlock();  // sound is only allowed after a tap
   if (stream) return;
   showError('');
   if (!ensurePipeline()) return;
@@ -110,6 +135,7 @@ function startCamera() {
     return video.play().then(function () {
       if (mine !== session) return;
       source = video;
+      canvas.classList.remove('photo'); $('boxes').classList.remove('photo');
       pipeline.reset();
       idle.hidden = true;
       frames = 0; fpsSince = performance.now();
@@ -136,7 +162,10 @@ $('photo').addEventListener('change', function () {
     pipeline.reset();
     idle.hidden = true;
     showError('');
+    canvas.classList.add('photo'); $('boxes').classList.add('photo');
     draw();
+    alerts.unlock();
+    alerts.frame(image, false);  // a still photo: waits for the model, so use the photo itself
   };
   image.onerror = function () { URL.revokeObjectURL(url); showError('error_photo'); };
   image.src = url;
@@ -179,7 +208,7 @@ $('compare').addEventListener('click', function () {
 function moveSplit(e) {
   if (!view.compare || !canvas.width) return;
   var r = canvas.getBoundingClientRect();
-  var width = canvas.width * Math.min(r.width / canvas.width, r.height / canvas.height);
+  var width = canvas.width * (canvas.classList.contains('photo') ? Math.min : Math.max)(r.width / canvas.width, r.height / canvas.height);
   view.split = Math.min(1, Math.max(0, (e.clientX - r.left - (r.width - width) / 2) / width));
   if (source && source !== video) draw();
 }

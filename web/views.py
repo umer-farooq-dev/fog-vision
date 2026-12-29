@@ -15,6 +15,7 @@ OFFLINE_ASSETS = (
     "css/app.css",
     "js/shaders.js",
     "js/pipeline.js",
+    "js/alerts.js",
     "js/app.js",
     "i18n.json",
     "icons/icon.svg",
@@ -22,11 +23,20 @@ OFFLINE_ASSETS = (
     "icons/icon-512.png",
 )
 
+# Large detection files: saved the first time they are used, kept across app updates.
+AI_ASSETS = (
+    "js/detect-worker.js",
+    "vendor/mediapipe/vision_bundle.mjs",
+    "vendor/mediapipe/vision_wasm_module_internal.js",
+    "vendor/mediapipe/vision_wasm_module_internal.wasm",
+    "models/efficientdet_lite0.tflite",
+)
+
 
 def _asset_version():
     """Changes whenever a cached file or the page changes, so phones pick up updates."""
     digest = hashlib.sha256(get_template("web/app.html").template.source.encode())
-    for name in OFFLINE_ASSETS:
+    for name in OFFLINE_ASSETS + ("js/detect-worker.js",):
         with open(finders.find(name), "rb") as handle:
             digest.update(handle.read())
     return digest.hexdigest()[:12]
@@ -46,7 +56,11 @@ def app(request):
 def service_worker(request):
     # Served from the root so that it covers the whole site.
     version = _asset_version() if settings.DEBUG else _cached_asset_version()
-    context = {"version": version, "assets": json.dumps(["/"] + [static(name) for name in OFFLINE_ASSETS])}
+    context = {
+        "version": version,
+        "assets": json.dumps(["/"] + [static(name) for name in OFFLINE_ASSETS]),
+        "ai_assets": json.dumps([static(name) for name in AI_ASSETS]),
+    }
     response = render(request, "web/sw.js", context, content_type="text/javascript; charset=utf-8")
     response["Cache-Control"] = "no-cache"
     return response
