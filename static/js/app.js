@@ -84,7 +84,7 @@ function lookAt(raw) {
 function runLoop(id) {
   if (id !== loopId || source !== video) return;
   draw();
-  alerts.frame(lookAt(video), true);  // right after draw(), while the picture is still readable
+  alerts.frame(lookAt(video), true, video);  // right after draw(), while the picture is still readable
   frames++;
   var now = performance.now();
   if (now - fpsSince >= 1000) {

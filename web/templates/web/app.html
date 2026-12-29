@@ -12,13 +12,15 @@
 <link rel="stylesheet" href="{% static 'css/app.css' %}">
 <script src="{% static 'js/shaders.js' %}" defer></script>
 <script src="{% static 'js/pipeline.js' %}" defer></script>
+<script src="{% static 'js/lights.js' %}" defer></script>
 <script src="{% static 'js/alerts.js' %}" defer></script>
 <script src="{% static 'js/app.js' %}" defer></script>
 </head>
 <body data-i18n="{% static 'i18n.json' %}"
   data-worker="{% static 'js/detect-worker.js' %}" data-bundle="{% static 'vendor/mediapipe/vision_bundle.mjs' %}"
   data-loader="{% static 'vendor/mediapipe/vision_wasm_module_internal.js' %}" data-wasm="{% static 'vendor/mediapipe/vision_wasm_module_internal.wasm' %}"
-  data-model="{% static 'models/efficientdet_lite0.tflite' %}" data-offline="{{ offline|yesno:'1,0' }}" data-tab="home">
+  data-model="{% static 'models/efficientdet_lite0.tflite' %}"
+  data-model-gpu="{% static 'models/efficientdet_lite0_fp16.tflite' %}" data-offline="{{ offline|yesno:'1,0' }}" data-tab="home">
 
 <header class="top">
   <img src="{% static 'icons/icon.svg' %}" alt="" width="28" height="28">
@@ -77,7 +79,7 @@
         <button type="button" class="chip" id="alerts-test" data-t="alerts_test">Test voice</button>
       </div>
       <p data-t="alerts_note">The app only warns about what it sees. It can miss things, and it never says that the road is clear.</p>
-      <p class="warning" data-t="alerts_limit">Important: in thick fog or at night it often misses vehicles that show only as lights. Do not rely on it.</p>
+      <p class="warning" data-t="alerts_limit">Important: in fog it can still miss vehicles, even ones with their lights on. Do not rely on it.</p>
       <p data-t="alerts_beep">A soft tick every 15 seconds means the warnings are running. No tick means they are not.</p>
     </div>
     <div class="card">

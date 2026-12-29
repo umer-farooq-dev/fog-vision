@@ -57,11 +57,12 @@ licenses/          licences of code from others (see THIRD_PARTY.md)
 
 ## Detection limits
 
-The detector is a general COCO model. In tests on five fog photos it found the clearly visible car and
-missed vehicles visible only as headlights. It does not know rickshaws or carts.
+The detector is a general COCO model; it does not know rickshaws or carts. A simple bright-pair finder
+(`static/js/lights.js`) adds a "lights ahead" warning for headlights. On seven fog photos it found two
+headlight pairs, was fooled by building lamps in one, and missed lamps that blur into one glow.
 
 ## Next
 
-1. Detect headlights and tail lights in fog.
+1. Better headlight and tail light detection (track lights over time, ignore fixed lamps).
 2. Record real fog video and measure what is missed.
 3. Train for local vehicles.

@@ -64,6 +64,7 @@ class TranslationTests(SimpleTestCase):
         used = set(re.findall(r'data-t="(\w+)"', template)) | set(re.findall(r"'((?:error|detect)_\w+)'", script))
         for group in ("vehicle", "bike", "person", "animal"):
             used |= {f"say_{group}", f"say_{group}_close"}
+        used.add("say_lights")
         with open(finders.find("i18n.json"), encoding="utf-8") as handle:
             english = json.load(handle)["en"]
         self.assertEqual(used - set(english), set())

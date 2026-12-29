@@ -49,7 +49,8 @@
     "say_animal": "Animal ahead",
     "say_animal_close": "Careful! Animal close",
     "say_test": "Voice warnings are working",
-    "alerts_limit": "Important: in thick fog or at night it often misses vehicles that show only as lights. Do not rely on it."
+    "alerts_limit": "Important: in fog it can still miss vehicles, even ones with their lights on. Do not rely on it.",
+    "say_lights": "Lights ahead"
   },
   "ur": {
     "home_title": "دھند والی سڑک بہتر دیکھیں",
@@ -101,7 +102,8 @@
     "say_animal": "آگے جانور ہے",
     "say_animal_close": "ہوشیار! جانور قریب ہے",
     "say_test": "آواز والی وارننگ کام کر رہی ہے",
-    "alerts_limit": "ضروری: گہری دھند یا رات میں جس گاڑی کی صرف لائٹیں نظر آئیں، وہ اکثر چھوٹ جاتی ہے۔ اس پر بھروسہ نہ کریں۔"
+    "alerts_limit": "ضروری: دھند میں کچھ گاڑیاں اب بھی چھوٹ سکتی ہیں، چاہے ان کی لائٹیں جل رہی ہوں۔ اس پر بھروسہ نہ کریں۔",
+    "say_lights": "آگے روشنیاں ہیں"
   },
   "hi": {
     "home_title": "कोहरे वाली सड़क को बेहतर देखें",
@@ -153,6 +155,7 @@
     "say_animal": "आगे जानवर है",
     "say_animal_close": "सावधान! जानवर पास है",
     "say_test": "आवाज़ वाली चेतावनी काम कर रही है",
-    "alerts_limit": "ज़रूरी: घने कोहरे या रात में जिस गाड़ी की सिर्फ़ लाइटें दिखें, वह अक्सर छूट जाती है। इस पर भरोसा न करें।"
+    "alerts_limit": "ज़रूरी: कोहरे में कुछ गाड़ियाँ अब भी छूट सकती हैं, चाहे उनकी लाइटें जल रही हों। इस पर भरोसा न करें।",
+    "say_lights": "आगे रोशनी है"
   }
 }

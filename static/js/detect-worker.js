@@ -4,10 +4,18 @@ const LABELS = ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck', 'dog',
 
 async function start(files) {
   const { ObjectDetector } = await import(files.bundle);
-  detector = await ObjectDetector.createFromOptions(
-    { wasmLoaderPath: files.loader, wasmBinaryPath: files.wasm },
-    { baseOptions: { modelAssetPath: files.model, delegate: 'CPU' }, runningMode: 'IMAGE',
-      scoreThreshold: 0.4, maxResults: 10, categoryAllowlist: LABELS });
+  const wasm = { wasmLoaderPath: files.loader, wasmBinaryPath: files.wasm };
+  const create = (model, delegate) => ObjectDetector.createFromOptions(wasm, {
+    baseOptions: { modelAssetPath: model, delegate }, runningMode: 'IMAGE',
+    scoreThreshold: 0.4, maxResults: 10, categoryAllowlist: LABELS });
+  // The GPU runs the larger, more accurate model; phones without it use the small one on the CPU.
+  try {
+    detector = await create(files.modelGpu, 'GPU');
+    detector.detect(new OffscreenCanvas(320, 320));  // fails here rather than on the road
+  } catch (error) {
+    console.warn('GPU detection unavailable, using the CPU', error);
+    detector = await create(files.model, 'CPU');
+  }
 }
 
 self.onmessage = async (event) => {
