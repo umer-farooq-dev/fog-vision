@@ -30,7 +30,6 @@ AI_ASSETS = (
     "vendor/mediapipe/vision_bundle.mjs",
     "vendor/mediapipe/vision_wasm_module_internal.js",
     "vendor/mediapipe/vision_wasm_module_internal.wasm",
-    "models/efficientdet_lite0.tflite",
     "models/efficientdet_lite0_fp16.tflite",
 )
 
