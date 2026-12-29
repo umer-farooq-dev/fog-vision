@@ -55,8 +55,13 @@ static/i18n.json   English, Urdu, Hindi texts
 licenses/          licences of code from others (see THIRD_PARTY.md)
 ```
 
+## Detection limits
+
+The detector is a general COCO model. In tests on five fog photos it found the clearly visible car and
+missed vehicles visible only as headlights. It does not know rickshaws or carts.
+
 ## Next
 
-1. Speed test of detection models on a real phone.
-2. Vehicle and person detection with recorded voice warnings.
-3. Testing on real fog video, then training for local vehicles.
+1. Detect headlights and tail lights in fog.
+2. Record real fog video and measure what is missed.
+3. Train for local vehicles.

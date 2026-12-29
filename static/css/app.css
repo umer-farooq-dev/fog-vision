@@ -38,7 +38,12 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .error { color: var(--danger); max-width: 36ch; text-align: center; margin: 0; }
 
 .stage { position: relative; width: 100%; height: 100%; background: #000; }
-#view { width: 100%; height: 100%; object-fit: contain; display: block; touch-action: none; }
+/* The live camera fills the screen; a photo is shown whole. */
+#view { width: 100%; height: 100%; object-fit: cover; display: block; touch-action: none; }
+#boxes { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+#view.photo, #boxes.photo { object-fit: contain; }
+.status { position: absolute; inset-inline: 10px; bottom: 62px; margin: 0; text-align: center; font-weight: 700; color: var(--accent); text-shadow: 0 1px 4px #000; pointer-events: none; }
+.status:empty { display: none; }
 #video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .chips { position: absolute; inset-inline: 0; top: 0; display: flex; gap: 8px; overflow-x: auto; padding: 10px;
   scrollbar-width: none; }

@@ -116,7 +116,8 @@ function createPipeline(canvas) {
 
   function lineWidth() {
     var r = canvas.getBoundingClientRect();
-    var scale = Math.min((r.width || W) / W, (r.height || H) / H) || 1;
+    var fit = canvas.classList.contains('photo') ? Math.min : Math.max;
+    var scale = fit((r.width || W) / W, (r.height || H) / H) || 1;
     return Math.max(1, 1.5 / scale) / W;
   }
 

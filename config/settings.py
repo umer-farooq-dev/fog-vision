@@ -93,6 +93,15 @@ SECURE_CSP = {
     "form-action": [CSP.SELF],
     "frame-ancestors": [CSP.NONE],
 }
+
+
+def _worker_policy(headers, path, url):
+    # The detection worker needs WebAssembly, and may only talk to this site.
+    if "detect-worker" in url:
+        headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'"
+
+
+WHITENOISE_ADD_HEADERS_FUNCTION = _worker_policy
 X_FRAME_OPTIONS = "DENY"
 SECURE_REFERRER_POLICY = "no-referrer"
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG

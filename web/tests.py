@@ -5,7 +5,7 @@ from django.contrib.staticfiles import finders
 from django.templatetags.static import static
 from django.test import SimpleTestCase, override_settings
 
-from .views import OFFLINE_ASSETS
+from .views import AI_ASSETS, OFFLINE_ASSETS
 
 
 @override_settings(ALLOWED_HOSTS=["testserver"], SECURE_SSL_REDIRECT=False)
@@ -32,7 +32,7 @@ class PageTests(SimpleTestCase):
     def test_service_worker_lists_every_offline_file(self):
         response = self.client.get("/sw.js")
         self.assertEqual(response["Content-Type"], "text/javascript; charset=utf-8")
-        for name in OFFLINE_ASSETS:
+        for name in OFFLINE_ASSETS + AI_ASSETS:
             self.assertIn(static(name), response.content.decode())
 
     def test_manifest_and_health(self):
@@ -60,7 +60,18 @@ class TranslationTests(SimpleTestCase):
 
         template = (settings.BASE_DIR / "web/templates/web/app.html").read_text(encoding="utf-8")
         script = (settings.BASE_DIR / "static/js/app.js").read_text(encoding="utf-8")
-        used = set(re.findall(r'data-t="(\w+)"', template)) | set(re.findall(r"'(error_\w+)'", script))
+        script += (settings.BASE_DIR / "static/js/alerts.js").read_text(encoding="utf-8")
+        used = set(re.findall(r'data-t="(\w+)"', template)) | set(re.findall(r"'((?:error|detect)_\w+)'", script))
+        for group in ("vehicle", "bike", "person", "animal"):
+            used |= {f"say_{group}", f"say_{group}_close"}
         with open(finders.find("i18n.json"), encoding="utf-8") as handle:
             english = json.load(handle)["en"]
         self.assertEqual(used - set(english), set())
+
+    def test_no_warning_ever_calls_the_road_clear(self):
+        with open(finders.find("i18n.json"), encoding="utf-8") as handle:
+            languages = json.load(handle)
+        for code, word in (("en", "clear"), ("ur", "صاف"), ("hi", "साफ़")):
+            for key, text in languages[code].items():
+                if key.startswith("say_"):
+                    self.assertNotIn(word, text.lower(), key)
